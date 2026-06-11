@@ -7,8 +7,11 @@ import {
   Patch,
   Post,
   Request,
+  UploadedFiles,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { AuthGuard } from '@nestjs/passport';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto } from './dto/create-task.dto';
@@ -20,8 +23,24 @@ export class TasksController {
 
   @UseGuards(AuthGuard('jwt'))
   @Post()
-  create(@Body() dto: CreateTaskDto, @Request() req) {
-    return this.tasksService.create(dto, req.user.userId);
+  @UseInterceptors(FilesInterceptor('images', 10))
+  create(
+    @UploadedFiles() files: Express.Multer.File[],
+    @Body() dto: CreateTaskDto,
+    @Request() req,
+  ) {
+    const imagePaths = files?.map((f) => f.filename) || [];
+    const parsedDto = {
+      ...dto,
+      images: imagePaths,
+      sourceLocation: dto.sourceLocation && dto.sourceLocation !== 'null'
+        ? JSON.parse(dto.sourceLocation)
+        : null,
+      destinationLocation: dto.destinationLocation && dto.destinationLocation !== 'null'
+        ? JSON.parse(dto.destinationLocation)
+        : null,
+    };
+    return this.tasksService.create(parsedDto, req.user.userId);
   }
 
   @UseGuards(AuthGuard('jwt'))
@@ -38,8 +57,25 @@ export class TasksController {
 
   @UseGuards(AuthGuard('jwt'))
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateTaskDto, @Request() req) {
-    return this.tasksService.update(+id, dto, req.user.userId);
+  @UseInterceptors(FilesInterceptor('images', 10))
+  update(
+    @Param('id') id: string,
+    @UploadedFiles() files: Express.Multer.File[],
+    @Body() dto: UpdateTaskDto,
+    @Request() req,
+  ) {
+    const imagePaths = files?.map((f) => f.filename) || [];
+    const parsedDto = {
+      ...dto,
+      images: imagePaths,
+      sourceLocation: dto.sourceLocation && dto.sourceLocation !== 'null'
+        ? JSON.parse(dto.sourceLocation)
+        : null,
+      destinationLocation: dto.destinationLocation && dto.destinationLocation !== 'null'
+        ? JSON.parse(dto.destinationLocation)
+        : null,
+    };
+    return this.tasksService.update(+id, parsedDto, req.user.userId);
   }
 
   @UseGuards(AuthGuard('jwt'))

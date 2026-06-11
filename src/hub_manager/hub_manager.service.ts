@@ -20,8 +20,6 @@ export class HubManagerService {
   ];
 
   async findOne(username: string): Promise<HubManager | undefined> {
-    return this.hubManagers.find(
-      (manager) => manager.username === username,
-    );
+    return this.hubManagers.find((manager) => manager.username === username);
   }
 }

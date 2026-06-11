@@ -17,10 +17,10 @@ export class HubAuthService {
     if (hubManager?.password !== pass) {
       throw new UnauthorizedException('Invalid credentials');
     }
-    const payload = { 
-      sub: hubManager.userId, 
+    const payload = {
+      sub: hubManager.userId,
       username: hubManager.username,
-      user_type: hubManager.user_type 
+      user_type: hubManager.user_type,
     };
     return {
       access_token: await this.jwtService.signAsync(payload),

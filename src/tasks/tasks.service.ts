@@ -10,12 +10,12 @@ export type Task = {
   sourceLocation: {
     latitude: number | null;
     longitude: number | null;
-  };
+  } | null;
   destinationLocation: {
     latitude: number | null;
     longitude: number | null;
     name: string;
-  };
+  } | null;
   weight: string;
   pricePerKg: string;
   totalPrice: number;
@@ -24,12 +24,32 @@ export type Task = {
   updatedAt: string;
 };
 
+type CreateTaskInput = CreateTaskDto & {
+  images: string[];
+  sourceLocation: { latitude: number | null; longitude: number | null } | null;
+  destinationLocation: {
+    latitude: number | null;
+    longitude: number | null;
+    name: string;
+  } | null;
+};
+
+type UpdateTaskInput = UpdateTaskDto & {
+  images: string[];
+  sourceLocation: { latitude: number | null; longitude: number | null } | null;
+  destinationLocation: {
+    latitude: number | null;
+    longitude: number | null;
+    name: string;
+  } | null;
+};
+
 @Injectable()
 export class TasksService {
   private tasks: Task[] = [];
   private nextId = 1;
 
-  create(dto: CreateTaskDto, userId: number): Task {
+  create(dto: CreateTaskInput, userId: number): Task {
     const weight = dto.weight || '1';
     const pricePerKg = dto.pricePerKg || '1';
     const totalPrice = Number(weight || 0) * Number(pricePerKg || 0);
@@ -39,7 +59,7 @@ export class TasksService {
       images: dto.images || [],
       title: dto.title,
       description: dto.description || '',
-      sourceLocation: dto.sourceLocation || { latitude: null, longitude: null },
+      sourceLocation: dto.sourceLocation,
       destinationLocation: dto.destinationLocation,
       weight,
       pricePerKg,
@@ -65,14 +85,16 @@ export class TasksService {
     return task;
   }
 
-  update(id: number, dto: UpdateTaskDto, userId: number): Task {
+  update(id: number, dto: UpdateTaskInput, userId: number): Task {
     const task = this.findOne(id);
 
     if (dto.images !== undefined) task.images = dto.images;
     if (dto.title !== undefined) task.title = dto.title;
     if (dto.description !== undefined) task.description = dto.description;
-    if (dto.sourceLocation !== undefined) task.sourceLocation = dto.sourceLocation;
-    if (dto.destinationLocation !== undefined) task.destinationLocation = dto.destinationLocation;
+    if (dto.sourceLocation !== undefined)
+      task.sourceLocation = dto.sourceLocation;
+    if (dto.destinationLocation !== undefined)
+      task.destinationLocation = dto.destinationLocation;
     if (dto.weight !== undefined) task.weight = dto.weight;
     if (dto.pricePerKg !== undefined) task.pricePerKg = dto.pricePerKg;
 
