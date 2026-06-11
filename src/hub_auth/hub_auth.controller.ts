@@ -2,7 +2,7 @@ import { Body, Controller, Post, HttpCode, HttpStatus, UseGuards, Get, Request }
 import { HubAuthService } from './hub_auth.service';
 import { AuthGuard } from '@nestjs/passport';
 
-@Controller('hub-auth')
+@Controller('hub_auth')
 export class HubAuthController {
   constructor(private hubAuthService: HubAuthService) {}
 
