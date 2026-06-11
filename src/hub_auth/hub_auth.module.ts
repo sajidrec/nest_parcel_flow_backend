@@ -1,20 +1,20 @@
 import { Module } from '@nestjs/common';
-import { AuthService } from './auth.service';
-import { AuthController } from './auth.controller';
-import { UsersModule } from '../users/users.module';
+import { HubAuthService } from './hub_auth.service';
+import { HubAuthController } from './hub_auth.controller';
+import { HubManagerModule } from '../hub_manager/hub_manager.module';
 import { JwtModule } from '@nestjs/jwt';
 import { JwtStrategy } from './jwt.strategy';
 
 @Module({
   imports: [
-    UsersModule,
+    HubManagerModule,
     JwtModule.register({
       global: true,
       secret: process.env.JWT_SECRET || 'your-secret-key-change-this',
       signOptions: { expiresIn: '1h' }, // Token expires in 1 hour
     }),
   ],
-  providers: [AuthService, JwtStrategy],
-  controllers: [AuthController],
+  providers: [HubAuthService, JwtStrategy],
+  controllers: [HubAuthController],
 })
-export class AuthModule {}
+export class HubAuthModule {}
