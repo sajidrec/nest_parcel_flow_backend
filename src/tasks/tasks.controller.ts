@@ -64,10 +64,8 @@ export class TasksController {
     @Body() dto: UpdateTaskDto,
     @Request() req,
   ) {
-    const imagePaths = files?.map((f) => f.filename) || [];
-    const parsedDto = {
+    const parsedDto: any = {
       ...dto,
-      images: imagePaths,
       sourceLocation: dto.sourceLocation && dto.sourceLocation !== 'null'
         ? JSON.parse(dto.sourceLocation)
         : null,
@@ -75,6 +73,12 @@ export class TasksController {
         ? JSON.parse(dto.destinationLocation)
         : null,
     };
+
+    // Only update images if new files were uploaded
+    if (files && files.length > 0) {
+      parsedDto.images = files.map((f) => f.filename);
+    }
+
     return this.tasksService.update(+id, parsedDto, req.user.userId);
   }
 
@@ -82,5 +86,29 @@ export class TasksController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.tasksService.remove(+id);
+  }
+
+  @UseGuards(AuthGuard('jwt'))
+  @Post(':id/assign')
+  assign(
+    @Param('id') id: string,
+    @Body() body: { riderId: number },
+  ) {
+    return this.tasksService.assignTask(+id, body.riderId);
+  }
+
+  @UseGuards(AuthGuard('jwt'))
+  @Get('rider/:riderId')
+  findByRider(@Param('riderId') riderId: string) {
+    return this.tasksService.findByRider(+riderId);
+  }
+
+  @UseGuards(AuthGuard('jwt'))
+  @Patch(':id/status')
+  updateStatus(
+    @Param('id') id: string,
+    @Body() body: { status: string },
+  ) {
+    return this.tasksService.updateTaskStatus(+id, body.status);
   }
 }

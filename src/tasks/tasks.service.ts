@@ -20,6 +20,8 @@ export type Task = {
   pricePerKg: string;
   totalPrice: number;
   createdBy: number;
+  assignedTo: number | null; // rider userId
+  status: string; // pending, assigned, in_progress, completed, cancelled
   createdAt: string;
   updatedAt: string;
 };
@@ -65,6 +67,8 @@ export class TasksService {
       pricePerKg,
       totalPrice,
       createdBy: userId,
+      assignedTo: null,
+      status: 'pending',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -111,5 +115,24 @@ export class TasksService {
       throw new NotFoundException(`Task with ID ${id} not found`);
     }
     this.tasks.splice(index, 1);
+  }
+
+  assignTask(taskId: number, riderId: number): Task {
+    const task = this.findOne(taskId);
+    task.assignedTo = riderId;
+    task.status = 'assigned';
+    task.updatedAt = new Date().toISOString();
+    return task;
+  }
+
+  findByRider(riderId: number): Task[] {
+    return this.tasks.filter((t) => t.assignedTo === riderId);
+  }
+
+  updateTaskStatus(taskId: number, status: string): Task {
+    const task = this.findOne(taskId);
+    task.status = status;
+    task.updatedAt = new Date().toISOString();
+    return task;
   }
 }

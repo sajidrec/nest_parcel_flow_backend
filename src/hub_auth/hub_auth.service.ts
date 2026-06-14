@@ -14,17 +14,18 @@ export class HubAuthService {
     pass: string,
   ): Promise<{ access_token: string; user_type: string }> {
     const hubManager = await this.hubManagerService.findOne(username);
-    if (hubManager?.password !== pass) {
-      throw new UnauthorizedException('Invalid credentials');
+    if (hubManager?.password === pass) {
+      const payload = {
+        sub: hubManager.userId,
+        username: hubManager.username,
+        user_type: hubManager.user_type,
+      };
+      return {
+        access_token: await this.jwtService.signAsync(payload),
+        user_type: hubManager.user_type,
+      };
     }
-    const payload = {
-      sub: hubManager.userId,
-      username: hubManager.username,
-      user_type: hubManager.user_type,
-    };
-    return {
-      access_token: await this.jwtService.signAsync(payload),
-      user_type: hubManager.user_type,
-    };
+
+    throw new UnauthorizedException('Invalid credentials');
   }
 }
